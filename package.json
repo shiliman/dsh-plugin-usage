@@ -1,0 +1,38 @@
+{
+  "name": "dsh-plugin-usage",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "DSH 插件页的三个只读标签：活跃度（工具调用统计）、子代理账本（tokens/费用/状态）、升级预演（拉上游 tarball 做 diff，给补丁/参数/调用面的四值结论）。",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shiliman/dsh-plugin-usage.git"
+  },
+  "homepage": "https://github.com/shiliman/dsh-plugin-usage"
+}
