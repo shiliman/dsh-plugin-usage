@@ -3,6 +3,7 @@ import path from 'node:path';
 import { scan, readLast } from './lib/core.mjs';
 import { registerRoutes } from './lib/routes.js';
 import { attachLiveTracker } from './lib/live.mjs';
+import { attachSlackSampler } from './lib/slack.mjs';
 
 export const name = 'dsh-plugin-usage';
 
@@ -34,7 +35,17 @@ function summaryText(r, limit = 14) {
 export function apply(ctx, config = {}) {
   // 状态来源：直接订阅宿主 subagent/start·end，记下真在跑的与真结束的（见 lib/live.mjs）。
   attachLiveTracker(ctx);
-  registerRoutes(ctx);
+  let slack = null;
+  try {
+    slack = attachSlackSampler(ctx, { dshHome: DSH_HOME });
+    // 定时器必须挂到插件生命周期上：热重载时旧 timer 被清掉，否则旧实例还在写同一份采样文件。
+    if (typeof ctx.effect === 'function') {
+      ctx.effect(() => () => { try { slack.stop(); } catch { /* ignore */ } });
+    }
+  } catch (err) {
+    console.error('[dsh-plugin-usage] 摸鱼榜采样器挂载失败', err);
+  }
+  registerRoutes(ctx, { slack });
 
   ctx.inject(['tools'], (toolCtx) => {
     const tools = toolCtx.tools;
